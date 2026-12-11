@@ -1,7 +1,7 @@
 // Offline copy of the quiz: every file is saved on the first open, then the app
 // always starts from the saved copy (instant, works with Wi-Fi off) and refreshes
 // it in the background when online. status.json (the off switch) is never cached.
-const C='bq-v2';
+const C='bq-v3';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png',
   'fonts/alegreya-800.woff2','fonts/alegreyasans-500.woff2','fonts/alegreyasans-700.woff2',
   'fonts/amiri-700-ar.woff2','fonts/cairo-ar.woff2'];
