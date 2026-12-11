@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#7a1420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Quiz</title>
+<style>
+@font-face{font-family:Alegreya;font-weight:800;font-display:swap;src:url(fonts/alegreya-800.woff2) format('woff2')}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/alegreyasans-500.woff2) format('woff2')}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreyasans-700.woff2) format('woff2')}
+:root{--red:#7a1420;--ink:#2a0d12;--gold:#e8b63a;--rule:#ecd9b0;--mute:#8a7376}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,3.5vw,48px);padding:max(env(safe-area-inset-top),clamp(16px,3vw,40px)) max(env(safe-area-inset-right),clamp(16px,3vw,44px)) max(env(safe-area-inset-bottom),clamp(16px,3vw,40px)) max(env(safe-area-inset-left),clamp(16px,3vw,44px))}
+.arch{background:var(--red);color:#fff;border-radius:50% 50% 20px 20px/30% 30% 20px 20px;box-shadow:inset 0 0 0 9px var(--red),inset 0 0 0 12px var(--gold);padding:22% 9% 9%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(14px,3vh,28px);transition:background .25s}
+.arch svg{width:clamp(44px,6vw,72px);height:auto;flex:none}
+#q{margin:0;font:800 clamp(26px,3.3vw,44px)/1.15 Alegreya,Georgia,serif;text-wrap:balance}
+#sub{margin:0;font:700 clamp(18px,2vw,26px)/1.3 "Alegreya Sans",sans-serif;color:#f6d9a8;display:none}
+.arch.miss #sub{display:block}
+.side{display:flex;flex-direction:column}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mute);font-weight:700;font-size:17px;padding-bottom:10px}
+#skip{background:none;border:2px solid var(--rule);color:var(--mute);font:700 16px "Alegreya Sans",sans-serif;border-radius:999px;padding:8px 20px;min-height:44px;cursor:pointer}
+#opts{flex:1;display:flex;flex-direction:column}
+.o{flex:1;display:flex;align-items:center;gap:clamp(14px,2vw,22px);width:100%;min-height:72px;padding:10px 14px;margin:0;border:0;border-top:2px solid var(--rule);border-radius:0;background:none;color:var(--ink);font:700 clamp(19px,2.2vw,27px)/1.25 "Alegreya Sans",sans-serif;text-align:start;cursor:pointer;transition:background .2s,opacity .2s,color .2s}
+.o:last-child{border-bottom:2px solid var(--rule)}
+.o b{flex:none;display:grid;place-items:center;width:clamp(46px,5vw,58px);height:clamp(46px,5vw,58px);border-radius:50%;border:3px solid var(--red);color:var(--red);font:800 clamp(22px,2.4vw,28px) Alegreya,serif}
+.o:active{background:#fbf1dc}
+.o:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.o.right{background:var(--gold);border-radius:14px;border-color:transparent}
+.o.right b{background:var(--ink);border-color:var(--ink);color:#fff}
+.o.wrong{background:var(--red);color:#fff;border-radius:14px;border-color:transparent}
+.o.wrong b{border-color:#fff;color:#fff}
+.o.dim{opacity:.3}
+@media (orientation:portrait),(max-width:760px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr)}
+  .arch{border-radius:50% 50% 20px 20px/42% 42% 20px 20px;padding:9% 8% 6%}
+  #q{font-size:clamp(26px,5.2vw,48px)}
+}
+#flash{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:radial-gradient(ellipse 70% 60% at 50% 42%,#5a0f1a 0%,#200609 72%);color:#fff;text-align:center;cursor:pointer;overflow:hidden;padding:24px}
+#flash.on{display:flex}
+#flash .row{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,60px);flex-wrap:wrap}
+#flash svg{width:clamp(150px,22vw,250px);height:auto;animation:bob 1.2s ease-in-out infinite alternate}
+#flash h2{margin:0;font:800 clamp(64px,11vw,140px)/1 Alegreya,serif;color:var(--gold);text-shadow:0 0 40px rgba(232,182,58,.5);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+#flash p{margin:10px 0 0;font:700 clamp(24px,3.2vw,36px) "Alegreya Sans",sans-serif}
+#fa{position:relative;background:var(--gold);color:#200609;font:700 clamp(20px,2.4vw,28px) "Alegreya Sans",sans-serif;padding:14px 34px;border-radius:999px;max-width:90%}
+.cf{position:absolute;top:-6vh;width:12px;height:20px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+@keyframes bob{to{transform:translateY(-10px) rotate(-3deg)}}
+#closed{position:fixed;inset:0;display:none;background:#fff;align-items:center;justify-content:center;padding:24px}
+#closed.on{display:flex}
+#closed .arch{width:min(520px,90vw);aspect-ratio:3/4;padding:24% 10% 10%}
+#closed h2{margin:0;font:800 clamp(34px,5vw,52px)/1.1 Alegreya,serif}
+#closed p{margin:0;font:700 22px "Alegreya Sans",sans-serif;color:#f6d9a8}
+@media (prefers-reduced-motion:reduce){#flash svg,#flash h2,.cf{animation:none}.cf{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="arch" id="arch">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#e8b63a"><path d="M42 14h16v28h28v16H58v28H42V58H14V42h28z"/><circle cx="50" cy="8" r="6"/><circle cx="41" cy="11" r="4.5"/><circle cx="59" cy="11" r="4.5"/><circle cx="50" cy="92" r="6"/><circle cx="41" cy="89" r="4.5"/><circle cx="59" cy="89" r="4.5"/><circle cx="8" cy="50" r="6"/><circle cx="11" cy="41" r="4.5"/><circle cx="11" cy="59" r="4.5"/><circle cx="92" cy="50" r="6"/><circle cx="89" cy="41" r="4.5"/><circle cx="89" cy="59" r="4.5"/></g></svg>
+    <h1 id="q">Loading…</h1>
+    <p id="sub"></p>
+  </section>
+  <section class="side">
+    <div class="meta"><span>The Coptic Church in Taiwan</span><button id="skip" type="button">Skip</button></div>
+    <div id="opts"></div>
+  </section>
+</main>
+<div id="flash" role="status" aria-live="assertive">
+  <div class="row">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="40" width="72" height="52" rx="4" fill="#7a1420"/><rect x="8" y="28" width="84" height="16" rx="3" fill="#8e1b2a"/><rect x="44" y="28" width="12" height="64" fill="#e8b63a"/><path d="M50 28C38 10 22 14 30 26Q38 30 50 28ZM50 28C62 10 78 14 70 26Q62 30 50 28Z" fill="none" stroke="#e8b63a" stroke-width="5"/></svg>
+    <div><h2>Correct!</h2><p>Gift time</p></div>
+  </div>
+  <div id="fa"></div>
+</div>
+<div id="closed">
+  <div class="arch">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#e8b63a"><path d="M42 14h16v28h28v16H58v28H42V58H14V42h28z"/><circle cx="50" cy="8" r="6"/><circle cx="50" cy="92" r="6"/><circle cx="8" cy="50" r="6"/><circle cx="92" cy="50" r="6"/></g></svg>
+    <h2>This quiz has ended</h2>
+    <p>Thank you for playing</p>
+  </div>
+</div>
+<script>
+{
+// Built-in closing time: every copy stops itself after this, even with no internet.
+const CLOSES=Date.parse('2026-12-18T23:59:00+02:00');
+
+// First answer in each list is the correct one; answers are shuffled on screen.
+const Q=[
+["Why did the church in Taiwan register as a civic organization (an NGO)?",["It gives the church a legal identity to sign contracts and work officially","So the government pays the priest's salary","Because Orthodox churches are banned in Taiwan","So it no longer has to pay rent"]],
+["The church signed a 7-year contract for its new premises. What does a long contract give a young mission?",["Stability: a settled home where services and the community can grow","Ownership of the building when the 7 years end","Free use of the building on weekdays only","A promise that a bishop will be sent"]],
+["Why open a Cultural Center alongside the church?",["To welcome Taiwanese people through culture and friendship, even before they ask about faith","To sell Egyptian products to fund the church","To hold Coptic language exams for Egyptians","To replace the Sunday liturgy"]],
+["The Holy Liturgy is being translated into Chinese. Why does that matter so much?",["So Taiwanese people can pray the liturgy in their own language and truly take part","Because Coptic and Arabic are forbidden in Taiwan","So the liturgy can be made shorter","Because the law requires sermons in Chinese"]],
+["Why does translating the liturgy take a long time?",["Its prayers are poetic and precise: every word must stay faithful and still be prayable","Chinese has no word for God","Every page must be approved by the government","The original texts were lost and must be rebuilt"]],
+["The church meets online every week with catechumens. Who is a catechumen?",["Someone preparing for baptism and learning the faith","A deacon training to become a priest","A visitor who only comes at Christmas","A translator of church books"]],
+["The teens' meeting is held together with Australia and Egypt. What does that give teens in Taiwan?",["A bigger community of friends and servants who share their faith","A chance to move to Australia","Extra marks at school","A way to skip the Divine Liturgy"]],
+["Why is it natural for a Coptic church to serve Ethiopian Orthodox believers?",["They are sister churches: Ethiopia received its bishops from Alexandria for centuries","Ethiopians speak the Coptic language","Ethiopia belongs to the Coptic diocese of Taiwan","Both churches are led by the Pope of Rome"]],
+["Which churches make up the Oriental Orthodox family?",["Coptic, Ethiopian, Eritrean, Armenian, Syriac and Indian (Malankara)","Greek, Russian, Serbian and Romanian","Catholic, Anglican and Lutheran","Only the Coptic Church and its churches abroad"]],
+["Which council marks the split between the Oriental Orthodox and the other churches?",["The Council of Chalcedon, AD 451","The Council of Nicaea, AD 325","The Great Schism of 1054","The Reformation of 1517"]],
+["The church in Taiwan has two permanent altars. Who are they named after?",["St. Mary and St. Mark","St. George and St. Mina","St. Mark and St. Athanasius","St. Antony and St. Paul"]],
+["One of the altars is named after St. Mark. Why is St. Mark so special to the Copts?",["He brought Christianity to Egypt and founded the Church of Alexandria","He was the first Pope of Rome","He translated the Bible into Coptic","He was born in Upper Egypt"]],
+["Why is having permanent altars a big step for the church in Taiwan?",["The Divine Liturgy needs a consecrated altar, so permanent altars mean regular liturgies","Altars are needed to register as an NGO","It means the church now owns the building","It turns the church into a tourist site"]],
+["Only a small minority of Taiwan's 23 million people are Christian. What does that mean for the mission?",["It must build bridges first, through language, culture and friendship","It should serve only Egyptians living in Taiwan","It can expect large crowds every Sunday","It should pray only in Coptic"]],
+["What is the real goal of the cultural exchange meetings?",["Building trust, so the church is known as a neighbour, not a stranger","Teaching Taiwanese people to cook Egyptian food","Collecting donations to send to Egypt","Finding new singers for the choir"]],
+["A Taiwanese visitor comes to church for the first time and speaks only Chinese. Which project helps them most?",["The Chinese translation of the liturgy","The weekly teens' meeting","The 7-year rent contract","The NGO registration"]],
+["A teenager in Taipei feels like the only young Copt around. Which service is made for them?",["The weekly online teens' meeting with Australia and Egypt","The catechumens' meeting","The ministry to the Ethiopian community","The cultural exchange meetings"]],
+["Someone has just been baptized. Which service keeps them growing afterwards?",["The ministry of new believers","The cultural exchange meetings","The liturgy translation","The NGO registration"]],
+["Why are the catechumens' meetings held online every week?",["People live far apart, and online keeps their preparation going every week","Baptism itself can be done online","Religious classes in person are not allowed in Taiwan","The church has no place to pray"]],
+["Why does a small church abroad use Facebook and Instagram?",["To reach scattered Copts, and curious Taiwanese who would not walk into a church first","Because Taiwan has no newspapers","To sell tickets for the liturgy","So people can stop coming to church"]],
+["What does the word \"Coptic\" originally mean?",["Egyptian","Christian","Orthodox","Alexandrian"]],
+["Why plan an Oriental Orthodox cultural center, not only a Coptic one?",["To gather all the sister Orthodox communities in Taiwan, such as Ethiopians, Eritreans and Armenians","Because the word Coptic is not allowed in Taiwan","To compete with the Catholic churches","Because there are no Copts in Taiwan"]],
+["Liturgies, Bible studies and Sunday School all happen regularly. What does that show?",["It is a living parish with a full spiritual life, not an occasional visit","It only opens on feast days","It is still waiting for its first service","It serves only children"]]
+];
+
+const $=s=>document.querySelector(s);
+const L='ABCD';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// ---- off switch ----
+let isClosed=false;
+function closesAt(){const s=+store.get('bq-closes');return s>0?s:CLOSES}
+function shouldClose(){return store.get('bq-off')==='1'||Date.now()>closesAt()}
+async function shutdown(){
+  isClosed=true;clearTimeout(timer);
+  $('#flash').className='';$('#closed').className='on';
+  try{localStorage.clear()}catch(e){}
+  store.set('bq-off','1');
+  try{const rs=await navigator.serviceWorker?.getRegistrations();rs&&rs.forEach(r=>r.unregister())}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+}
+async function checkSwitch(){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
+  try{
+    const r=await fetch('status.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal});
+    if(r.status===404)return shutdown();
+    if(!r.ok)return;
+    const s=await r.json();
+    if(s.open===false)return shutdown();
+    const c=Date.parse(s.closes||'');if(c>0)store.set('bq-closes',String(c));
+    if(s.open===true&&Date.now()<=closesAt()&&store.get('bq-off')==='1'){store.del('bq-off');location.reload();return}
+    if(shouldClose())shutdown();
+  }catch(e){/* offline: built-in closing time still applies */}
+  finally{clearTimeout(t)}
+}
+
+// ---- quiz ----
+let deck=[],pos=0,locked=false,timer=0;
+try{const s=JSON.parse(store.get('bq-deck'));if(s&&s.n===Q.length&&Array.isArray(s.deck)){deck=s.deck;pos=s.pos}}catch(e){}
+if(!deck.length)deck=shuf(Q.map((_,i)=>i));
+const save=()=>store.set('bq-deck',JSON.stringify({n:Q.length,deck,pos}));
+
+function show(){
+  if(isClosed)return;
+  if(shouldClose())return shutdown();
+  if(pos>=deck.length){const last=deck[deck.length-1];deck=shuf(Q.map((_,i)=>i));if(deck[0]===last)deck.push(deck.shift());pos=0}
+  save();
+  const [q,a]=Q[deck[pos]];
+  const order=shuf([0,1,2,3]);
+  $('#arch').classList.remove('miss');
+  $('#q').textContent=q;
+  $('#opts').innerHTML=order.map((k,i)=>`<button class="o" type="button" data-k="${k}"><b>${L[i]}</b><span></span></button>`).join('');
+  [...$('#opts').children].forEach((b,i)=>b.querySelector('span').textContent=a[order[i]]);
+  locked=false;
+}
+function next(){clearTimeout(timer);$('#flash').className='';$('#flash').querySelectorAll('.cf').forEach(c=>c.remove());pos++;show()}
+
+function confetti(){
+  const f=$('#flash'),cols=['#e8b63a','#ffffff','#c8323f','#ffd56b'];
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<70;i++){
+    const c=document.createElement('i');c.className='cf';
+    c.style.left=Math.random()*100+'%';
+    c.style.background=cols[i%4];
+    c.style.animationDuration=(1.6+Math.random()*1.6)+'s';
+    c.style.animationDelay=(Math.random()*.6)+'s';
+    c.style.transform=`rotate(${Math.random()*360}deg)`;
+    f.appendChild(c);
+  }
+}
+
+$('#opts').addEventListener('click',e=>{
+  const b=e.target.closest('.o');if(!b||locked||isClosed)return;locked=true;
+  const btns=[...$('#opts').children],right=btns.find(x=>x.dataset.k==='0');
+  right.classList.add('right');
+  btns.forEach(x=>x!==right&&x!==b&&x.classList.add('dim'));
+  if(b===right){
+    $('#fa').textContent=right.querySelector('span').textContent;
+    setTimeout(()=>{if(!locked)return;$('#flash').className='on';confetti()},250);
+    timer=setTimeout(next,3200);
+  }else{
+    b.classList.add('wrong');
+    $('#q').textContent='The answer was '+L[btns.indexOf(right)];
+    $('#sub').textContent=right.querySelector('span').textContent;
+    $('#arch').classList.add('miss');
+    timer=setTimeout(next,3400);
+  }
+});
+$('#flash').addEventListener('click',next);
+$('#arch').addEventListener('click',()=>{if(locked)next()});
+$('#skip').addEventListener('click',()=>{if(locked||isClosed)return;next()});
+document.addEventListener('keydown',e=>{
+  const i=L.indexOf(e.key.toUpperCase());
+  if(i>=0&&!locked)$('#opts').children[i]?.click();
+  else if((e.key==='Enter'||e.key===' ')&&locked){e.preventDefault();next()}
+});
+
+if(shouldClose())shutdown();else show();
+checkSwitch();
+setInterval(()=>{if(!isClosed){if(shouldClose())shutdown();else checkSwitch()}},5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isClosed){if(shouldClose())shutdown();else checkSwitch()}});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!isClosed)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
