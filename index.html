@@ -13,11 +13,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
+<link rel="preload" href="fonts/alegreya-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreyasans-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreyasans-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/amiri-700-ar.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cairo-ar.woff2" as="font" type="font/woff2" crossorigin>
 <title>Quiz</title>
 <style>
 @font-face{font-family:Alegreya;font-weight:800;font-display:swap;src:url(fonts/alegreya-800.woff2) format('woff2')}
 @font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/alegreyasans-500.woff2) format('woff2')}
 @font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreyasans-700.woff2) format('woff2')}
+@font-face{font-family:Amiri;font-weight:700;font-display:swap;src:url(fonts/amiri-700-ar.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:500 800;font-display:swap;src:url(fonts/cairo-ar.woff2) format('woff2')}
 :root{--red:#7a1420;--ink:#2a0d12;--gold:#e8b63a;--rule:#ecd9b0;--mute:#8a7376}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -30,7 +37,14 @@ main{height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.1
 .arch.miss #sub{display:block}
 .side{display:flex;flex-direction:column}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mute);font-weight:700;font-size:17px;padding-bottom:10px}
-#skip{background:none;border:2px solid var(--rule);color:var(--mute);font:700 16px "Alegreya Sans",sans-serif;border-radius:999px;padding:8px 20px;min-height:44px;cursor:pointer}
+.btns{display:flex;gap:10px}
+#skip,#lang{background:none;border:2px solid var(--rule);color:var(--mute);font:700 16px "Alegreya Sans",Cairo,sans-serif;border-radius:999px;padding:8px 20px;min-height:44px;cursor:pointer}
+#lang{border-color:var(--red);color:var(--red)}
+#lang:lang(ar),.ar-font{font-family:Cairo,sans-serif}
+html[lang=ar] body,html[lang=ar] .o,html[lang=ar] #sub,html[lang=ar] #flash p,html[lang=ar] #fa,html[lang=ar] #closed p,html[lang=ar] #skip{font-family:Cairo,system-ui,sans-serif}
+html[lang=ar] #q,html[lang=ar] #flash h2,html[lang=ar] #closed h2{font-family:Amiri,serif;line-height:1.35}
+html[lang=ar] .o b{font-family:Cairo,sans-serif}
+html[lang=ar] #lang{font-family:"Alegreya Sans",sans-serif}
 #opts{flex:1;display:flex;flex-direction:column}
 .o{flex:1;display:flex;align-items:center;gap:clamp(14px,2vw,22px);width:100%;min-height:72px;padding:10px 14px;margin:0;border:0;border-top:2px solid var(--rule);border-radius:0;background:none;color:var(--ink);font:700 clamp(19px,2.2vw,27px)/1.25 "Alegreya Sans",sans-serif;text-align:start;cursor:pointer;transition:background .2s,opacity .2s,color .2s}
 .o:last-child{border-bottom:2px solid var(--rule)}
@@ -74,22 +88,22 @@ main{height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.1
     <p id="sub"></p>
   </section>
   <section class="side">
-    <div class="meta"><span>The Coptic Church in Taiwan</span><button id="skip" type="button">Skip</button></div>
+    <div class="meta"><span id="title">The Coptic Church in Taiwan</span><span class="btns"><button id="lang" type="button" lang="ar">عربي</button><button id="skip" type="button">Skip</button></span></div>
     <div id="opts"></div>
   </section>
 </main>
 <div id="flash" role="status" aria-live="assertive">
   <div class="row">
     <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="40" width="72" height="52" rx="4" fill="#7a1420"/><rect x="8" y="28" width="84" height="16" rx="3" fill="#8e1b2a"/><rect x="44" y="28" width="12" height="64" fill="#e8b63a"/><path d="M50 28C38 10 22 14 30 26Q38 30 50 28ZM50 28C62 10 78 14 70 26Q62 30 50 28Z" fill="none" stroke="#e8b63a" stroke-width="5"/></svg>
-    <div><h2>Correct!</h2><p>Gift time</p></div>
+    <div><h2 id="fh">Correct!</h2><p id="fp">Gift time</p></div>
   </div>
   <div id="fa"></div>
 </div>
 <div id="closed">
   <div class="arch">
     <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#e8b63a"><path d="M42 14h16v28h28v16H58v28H42V58H14V42h28z"/><circle cx="50" cy="8" r="6"/><circle cx="50" cy="92" r="6"/><circle cx="8" cy="50" r="6"/><circle cx="92" cy="50" r="6"/></g></svg>
-    <h2>This quiz has ended</h2>
-    <p>Thank you for playing</p>
+    <h2 id="ch">This quiz has ended</h2>
+    <p id="cp">Thank you for playing</p>
   </div>
 </div>
 <script>
@@ -124,8 +138,39 @@ const Q=[
 ["Liturgies, Bible studies and Sunday School all happen regularly. What does that show?",["It is a living parish with a full spiritual life, not an occasional visit","It only opens on feast days","It is still waiting for its first service","It serves only children"]]
 ];
 
+// Arabic, same order as Q (first answer correct).
+const QA=[
+["لماذا سجّلت الكنيسة في تايوان نفسها كجمعية أهلية (منظمة غير حكومية)؟",["لتحصل على كيان قانوني يسمح لها بتوقيع العقود والعمل بشكل رسمي","لكي تدفع الحكومة راتب الكاهن","لأن الكنائس الأرثوذكسية ممنوعة في تايوان","لكي لا تدفع إيجارًا بعد الآن"]],
+["وقّعت الكنيسة عقدًا لمدة ٧ سنوات لمقرها الجديد. ماذا يعطي العقد الطويل لخدمة ناشئة؟",["الاستقرار: بيت ثابت تنمو فيه الخدمة والجماعة","ملكية المبنى بعد انتهاء السبع سنوات","استخدام المبنى مجانًا في أيام الأسبوع فقط","وعدًا بإرسال أسقف"]],
+["لماذا يُفتتح مركز ثقافي بجانب الكنيسة؟",["لاستقبال التايوانيين من خلال الثقافة والصداقة، حتى قبل أن يسألوا عن الإيمان","لبيع منتجات مصرية لتمويل الكنيسة","لعقد امتحانات اللغة القبطية للمصريين","ليكون بديلًا عن قداس الأحد"]],
+["تجري ترجمة القداس الإلهي إلى اللغة الصينية. لماذا هذا مهم جدًا؟",["لكي يصلّي التايوانيون القداس بلغتهم ويشتركوا فيه حقًا","لأن القبطية والعربية ممنوعتان في تايوان","لكي يصبح القداس أقصر","لأن القانون يفرض أن تكون العظات بالصينية"]],
+["لماذا تستغرق ترجمة القداس وقتًا طويلًا؟",["لأن صلواته شعرية ودقيقة: كل كلمة يجب أن تبقى أمينة وصالحة للصلاة","لأن الصينية ليس فيها كلمة تعني «الله»","لأن كل صفحة تحتاج موافقة الحكومة","لأن النصوص الأصلية ضاعت ويجب إعادة كتابتها"]],
+["تجتمع الكنيسة أونلاين كل أسبوع مع الموعوظين. مَن هو الموعوظ؟",["شخص يستعد للمعمودية ويتعلّم الإيمان","شماس يستعد ليصبح كاهنًا","زائر لا يأتي إلا في عيد الميلاد","مترجم للكتب الكنسية"]],
+["اجتماع المراهقين يُقام بالتعاون مع أستراليا ومصر. ماذا يعطي ذلك للمراهقين في تايوان؟",["جماعة أكبر من الأصدقاء والخدام الذين يشاركونهم الإيمان","فرصة للسفر إلى أستراليا","درجات إضافية في المدرسة","طريقة للتغيّب عن القداس الإلهي"]],
+["لماذا من الطبيعي أن تخدم كنيسة قبطية المؤمنين الأرثوذكس الإثيوبيين؟",["لأنهما كنيستان شقيقتان: تلقّت إثيوبيا مطارنتها من الإسكندرية لقرون","لأن الإثيوبيين يتكلمون اللغة القبطية","لأن إثيوبيا تابعة لإيبارشية تايوان القبطية","لأن الكنيستين يرأسهما بابا روما"]],
+["ما الكنائس التي تكوّن عائلة الكنائس الأرثوذكسية الشرقية (غير الخلقيدونية)؟",["القبطية والإثيوبية والإريترية والأرمنية والسريانية والهندية (المالانكارا)","اليونانية والروسية والصربية والرومانية","الكاثوليكية والأنجليكانية واللوثرية","الكنيسة القبطية وكنائسها في المهجر فقط"]],
+["أيّ مجمع يمثّل الانفصال بين الكنائس الأرثوذكسية الشرقية وباقي الكنائس؟",["مجمع خلقيدونية، سنة ٤٥١م","مجمع نيقية، سنة ٣٢٥م","الانشقاق الكبير، سنة ١٠٥٤م","الإصلاح البروتستانتي، سنة ١٥١٧م"]],
+["للكنيسة في تايوان مذبحان دائمان. على اسم مَن هما؟",["العذراء مريم ومار مرقس","مار جرجس ومار مينا","مار مرقس والبابا أثناسيوس","الأنبا أنطونيوس والأنبا بولا"]],
+["أحد المذبحين على اسم مار مرقس. لماذا لمار مرقس مكانة خاصة عند الأقباط؟",["لأنه بشّر مصر بالمسيحية وأسّس كنيسة الإسكندرية","لأنه كان أول بابا لروما","لأنه ترجم الكتاب المقدس إلى القبطية","لأنه وُلد في صعيد مصر"]],
+["لماذا يُعدّ وجود مذابح دائمة خطوة كبيرة للكنيسة في تايوان؟",["لأن القداس الإلهي يحتاج مذبحًا مدشّنًا، فالمذابح الدائمة تعني قداسات منتظمة","لأن المذابح شرط للتسجيل كجمعية أهلية","لأنها تعني أن الكنيسة أصبحت تملك المبنى","لأنها تحوّل الكنيسة إلى مزار سياحي"]],
+["المسيحيون أقلية صغيرة بين سكان تايوان البالغ عددهم ٢٣ مليونًا. ماذا يعني ذلك للخدمة؟",["أن تبني جسورًا أولًا، عبر اللغة والثقافة والصداقة","أن تخدم المصريين المقيمين في تايوان فقط","أن تتوقع حشودًا كبيرة كل أحد","أن تصلّي بالقبطية فقط"]],
+["ما الهدف الحقيقي من لقاءات التبادل الثقافي؟",["بناء الثقة، لتُعرَف الكنيسة كجارٍ لا كغريب","تعليم التايوانيين الطبخ المصري","جمع تبرعات لإرسالها إلى مصر","البحث عن مرتلين جدد للخورس"]],
+["زائر تايواني يأتي إلى الكنيسة لأول مرة ولا يتكلم إلا الصينية. أيّ مشروع يساعده أكثر؟",["ترجمة القداس إلى الصينية","اجتماع المراهقين الأسبوعي","عقد الإيجار لسبع سنوات","تسجيل الكنيسة كجمعية أهلية"]],
+["مراهق في تايبيه يشعر أنه الشاب القبطي الوحيد حوله. أيّ خدمة مصمّمة له؟",["اجتماع المراهقين الأسبوعي أونلاين مع أستراليا ومصر","اجتماع الموعوظين","خدمة الجالية الإثيوبية","لقاءات التبادل الثقافي"]],
+["شخص نال المعمودية للتو. أيّ خدمة تساعده على النمو بعدها؟",["خدمة المؤمنين الجدد","لقاءات التبادل الثقافي","ترجمة القداس","تسجيل الكنيسة كجمعية أهلية"]],
+["لماذا تُقام اجتماعات الموعوظين أونلاين كل أسبوع؟",["لأن الناس يسكنون بعيدًا عن بعضهم، والأونلاين يضمن استمرار إعدادهم كل أسبوع","لأن المعمودية نفسها يمكن أن تتم أونلاين","لأن الدروس الدينية الحضورية ممنوعة في تايوان","لأن الكنيسة ليس لها مكان للصلاة"]],
+["لماذا تستخدم كنيسة صغيرة في المهجر فيسبوك وإنستجرام؟",["للوصول إلى الأقباط المتفرقين، والتايوانيين الفضوليين الذين لن يدخلوا كنيسة من أول مرة","لأن تايوان ليس فيها جرائد","لبيع تذاكر القداس","لكي يتوقف الناس عن الذهاب إلى الكنيسة"]],
+["ما المعنى الأصلي لكلمة «قبطي»؟",["مصري","مسيحي","أرثوذكسي","سكندري"]],
+["لماذا التخطيط لمركز ثقافي أرثوذكسي شرقي، وليس قبطيًا فقط؟",["لجمع كل الجاليات الأرثوذكسية الشقيقة في تايوان، مثل الإثيوبيين والإريتريين والأرمن","لأن كلمة «قبطي» ممنوعة في تايوان","لمنافسة الكنائس الكاثوليكية","لأنه لا يوجد أقباط في تايوان"]],
+["القداسات ودراسات الكتاب المقدس ومدارس الأحد تُقام بانتظام. ماذا يُظهر ذلك؟",["أنها كنيسة حيّة لها حياة روحية كاملة، لا مجرد زيارات متقطعة","أنها تفتح أبوابها في الأعياد فقط","أنها ما زالت تنتظر أول قداس لها","أنها تخدم الأطفال فقط"]]
+];
+const T={
+  en:{L:'ABCD',title:'The Coptic Church in Taiwan',skip:'Skip',other:'عربي',right:'Correct!',gift:'Gift time',was:x=>'The answer was '+x,ended:'This quiz has ended',thanks:'Thank you for playing',page:'Quiz'},
+  ar:{L:'أبجد',title:'الكنيسة القبطية في تايوان',skip:'تخطي',other:'English',right:'إجابة صحيحة!',gift:'وقت الهدية',was:x=>'الإجابة الصحيحة هي '+x,ended:'انتهت المسابقة',thanks:'شكرًا لمشاركتك',page:'مسابقة'}
+};
+
 const $=s=>document.querySelector(s);
-const L='ABCD';
+let lang='en',L='ABCD';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -139,7 +184,8 @@ async function shutdown(){
   try{localStorage.clear()}catch(e){}
   store.set('bq-off','1');
   try{const rs=await navigator.serviceWorker?.getRegistrations();rs&&rs.forEach(r=>r.unregister())}catch(e){}
-  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  const wipe=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}};
+  await wipe();setTimeout(wipe,3000);
 }
 async function checkSwitch(){
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),5000);
@@ -162,17 +208,31 @@ try{const s=JSON.parse(store.get('bq-deck'));if(s&&s.n===Q.length&&Array.isArray
 if(!deck.length)deck=shuf(Q.map((_,i)=>i));
 const save=()=>store.set('bq-deck',JSON.stringify({n:Q.length,deck,pos}));
 
+let order=[0,1,2,3];
+function setLang(l){
+  lang=l==='ar'?'ar':'en';store.set('bq-lang',lang);
+  const t=T[lang];L=t.L;
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.title=t.page;
+  $('#title').textContent=t.title;$('#skip').textContent=t.skip;
+  $('#lang').textContent=t.other;$('#lang').lang=lang==='ar'?'en':'ar';
+  $('#fh').textContent=t.right;$('#fp').textContent=t.gift;
+  $('#ch').textContent=t.ended;$('#cp').textContent=t.thanks;
+}
+function render(){
+  const [q,a]=(lang==='ar'?QA:Q)[deck[pos]];
+  $('#arch').classList.remove('miss');
+  $('#q').textContent=q;
+  $('#opts').innerHTML=order.map((k,i)=>`<button class="o" type="button" data-k="${k}"><b>${L[i]}</b><span></span></button>`).join('');
+  [...$('#opts').children].forEach((b,i)=>b.querySelector('span').textContent=a[order[i]]);
+}
 function show(){
   if(isClosed)return;
   if(shouldClose())return shutdown();
   if(pos>=deck.length){const last=deck[deck.length-1];deck=shuf(Q.map((_,i)=>i));if(deck[0]===last)deck.push(deck.shift());pos=0}
   save();
-  const [q,a]=Q[deck[pos]];
-  const order=shuf([0,1,2,3]);
-  $('#arch').classList.remove('miss');
-  $('#q').textContent=q;
-  $('#opts').innerHTML=order.map((k,i)=>`<button class="o" type="button" data-k="${k}"><b>${L[i]}</b><span></span></button>`).join('');
-  [...$('#opts').children].forEach((b,i)=>b.querySelector('span').textContent=a[order[i]]);
+  order=shuf([0,1,2,3]);
+  render();
   locked=false;
 }
 function next(){clearTimeout(timer);$('#flash').className='';$('#flash').querySelectorAll('.cf').forEach(c=>c.remove());pos++;show()}
@@ -202,7 +262,7 @@ $('#opts').addEventListener('click',e=>{
     timer=setTimeout(next,3200);
   }else{
     b.classList.add('wrong');
-    $('#q').textContent='The answer was '+L[btns.indexOf(right)];
+    $('#q').textContent=T[lang].was(L[btns.indexOf(right)]);
     $('#sub').textContent=right.querySelector('span').textContent;
     $('#arch').classList.add('miss');
     timer=setTimeout(next,3400);
@@ -211,17 +271,19 @@ $('#opts').addEventListener('click',e=>{
 $('#flash').addEventListener('click',next);
 $('#arch').addEventListener('click',()=>{if(locked)next()});
 $('#skip').addEventListener('click',()=>{if(locked||isClosed)return;next()});
+$('#lang').addEventListener('click',()=>{if(locked||isClosed)return;setLang(lang==='ar'?'en':'ar');render()});
 document.addEventListener('keydown',e=>{
-  const i=L.indexOf(e.key.toUpperCase());
+  const i='ABCD'.indexOf(e.key.toUpperCase());
   if(i>=0&&!locked)$('#opts').children[i]?.click();
   else if((e.key==='Enter'||e.key===' ')&&locked){e.preventDefault();next()}
 });
 
+setLang(store.get('bq-lang')||'en');
 if(shouldClose())shutdown();else show();
 checkSwitch();
 setInterval(()=>{if(!isClosed){if(shouldClose())shutdown();else checkSwitch()}},5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isClosed){if(shouldClose())shutdown();else checkSwitch()}});
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!isClosed)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&window.isSecureContext&&!isClosed)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
